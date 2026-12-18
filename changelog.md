@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0)
 
 ### Changed
 
+- Speed up configuration parsing by looking up keycode names in a hash map.
+
 ### Fixed
 
 ## 0.4.5 – 2026-05-03

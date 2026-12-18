@@ -1,5 +1,7 @@
 module KMonad.KeycodeSpec (spec) where
 
+import KMonad.Args.Parser (parseTokens)
+import KMonad.Args.Types (DefButton(..), DefSrc(..), KExpr(..))
 import KMonad.Keyboard.Keycode
 import KMonad.Util.MultiMap as Q
 import KMonad.Prelude
@@ -16,6 +18,11 @@ spec = do
 
   it "No duplicate keycode names" $
     duplicatesWith snd (keyNames ^.. Q.itemed) `shouldBe` []
+
+  it "parses every keycode alias before a closing delimiter" $
+    forM_ (keyNames ^.. Q.itemed) $ \(code, name) ->
+      parseTokens ("(defsrc (press-only " <> name <> "))")
+        `shouldBe` Right [KDefSrc (DefSrc Nothing [KPressOnly code])]
 
   describe "MacOS keycodes" $ checkOsMapping Mac.kcMapRaw
   describe "Windows keycodes" $ checkOsMapping Win.winCodeKeyCodeMapping

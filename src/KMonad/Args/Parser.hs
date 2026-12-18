@@ -53,6 +53,7 @@ import RIO.List (find)
 
 
 import qualified KMonad.Util.MultiMap as Q
+import qualified RIO.HashMap as M
 import qualified RIO.Text as T
 import qualified Text.Megaparsec.Char.Lexer as L
 
@@ -145,7 +146,15 @@ mkTokenP' toplevel tkns = paren' . choice $ uncurry sexpr <$> tkns
 
 -- | Parse a keycode
 keycodeP :: Parser Keycode
-keycodeP = fromNamed (Q.reverse keyNames ^.. Q.itemed) <?> "keycode"
+keycodeP = lookupKey <?> "keycode"
+  where
+    names = M.fromList [(name, code) | (code, name) <- keyNames ^.. Q.itemed]
+    -- Leave unknown tokens untouched so compose sequences can still match.
+    lookupKey = do
+      name <- T.takeWhile (not . isDelimiter) <$> getInput
+      case M.lookup name names of
+        Nothing -> empty
+        Just code -> keyword' name code
 
 -- | Parse an integer
 numP :: Parser Int
